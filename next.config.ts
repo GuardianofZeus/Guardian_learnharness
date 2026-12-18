@@ -4,7 +4,13 @@ import { MAX_IMPORT_BODY_BYTES } from "./lib/notes-import-limits.ts";
 
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string; homepage: string };
 
+// Personal fork: let the dev server serve its scripts to hostnames listed in
+// LH_ALLOWED_HOSTS (same variable the API host check uses), e.g. a private
+// Tailscale name. Without this Next 16 serves a blank page to any non-localhost host.
+const extraHosts = (process.env.LH_ALLOWED_HOSTS ?? "").split(",").map(h => h.trim()).filter(Boolean);
+
 const nextConfig: NextConfig = {
+	allowedDevOrigins: extraHosts,
 	// Public build metadata only; no new runtime Electron version API.
 	env: { LH_VERSION: pkg.version, LH_HOMEPAGE: pkg.homepage },
 	// Leave multipart headroom above the 25 MiB file allowance. This is a
